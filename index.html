@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Photo & Signature Joiner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
+            background-size: 400% 400%;
+            animation: gradientBG 3s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1),
+                        0 8px 20px rgba(0, 0, 0, 0.2),
+                        0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .container label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .container input[type="file"],
+        .container input[type="range"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+            font-size: 14px;
+        }
+
+        .container input[type="file"]:hover,
+        .container input[type="range"]:hover {
+            border-color: #888;
+        }
+
+        .container input[type="range"] {
+            -webkit-appearance: none;
+            background: #ddd;
+            height: 6px;
+            border-radius: 3px;
+        }
+
+        .container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #4CAF50;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .container input[type="range"]::-webkit-slider-thumb:hover {
+            background: #45a049;
+        }
+
+        .container input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #4CAF50;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .container input[type="range"]::-moz-range-thumb:hover {
+            background: #45a049;
+        }
+
+        canvas {
+            width: 100%;
+            border: 2px solid #ccc;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .dimension-info {
+            text-align: center;
+            color: #555;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            margin-bottom: 30px;
+        }
+
+        button, a {
+            position: relative;
+            display: inline-block;
+            padding: 12px 20px;
+            color: #03e9f4;
+            background: transparent;
+            border: 2px solid #03e9f4;
+            text-decoration: none;
+            text-transform: uppercase;
+            transition: 0.5s;
+            letter-spacing: 2px;
+            overflow: hidden;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 5px;
+        }
+
+        button:hover, a:hover {
+            background: #03e9f4;
+            color: #050801;
+            box-shadow: 0 0 5px #03e9f4,
+                        0 0 25px #03e9f4,
+                        0 0 50px #03e9f4,
+                        0 0 200px #03e9f4;
+            -webkit-box-reflect: below 1px linear-gradient(transparent, #0005);
+        }
+
+        button span, a span {
+            position: absolute;
+            display: block;
+        }
+
+        button span:nth-child(1), a span:nth-child(1) {
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #03e9f4);
+            animation: animate1 1s linear infinite;
+        }
+
+        @keyframes animate1 {
+            0% { left: -100%; }
+            50%, 100% { left: 100%; }
+        }
+
+        button span:nth-child(2), a span:nth-child(2) {
+            top: -100%;
+            right: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, #03e9f4);
+            animation: animate2 1s linear infinite;
+            animation-delay: 0.25s;
+        }
+
+        @keyframes animate2 {
+            0% { top: -100%; }
+            50%, 100% { top: 100%; }
+        }
+
+        button span:nth-child(3), a span:nth-child(3) {
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(270deg, transparent, #03e9f4);
+            animation: animate3 1s linear infinite;
+            animation-delay: 0.50s;
+        }
+
+        @keyframes animate3 {
+            0% { right: -100%; }
+            50%, 100% { right: 100%; }
+        }
+
+        button span:nth-child(4), a span:nth-child(4) {
+            bottom: -100%;
+            left: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(360deg, transparent, #03e9f4);
+            animation: animate4 1s linear infinite;
+            animation-delay: 0.75s;
+        }
+
+        @keyframes animate4 {
+            0% { bottom: -100%; }
+            50%, 100% { bottom: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Photo & Signature Joiner</h1>
+    
+    <label>User Photo</label>
+    <input type="file" id="photoInput" accept="image/*" />
+    <div class="dimension-info" id="photoDim"></div>
+
+    <label>Signature Image</label>
+    <input type="file" id="signInput" accept="image/*" />
+    <div class="dimension-info" id="signDim"></div>
+
+    <label>Photo Size</label>
+    <input type="range" id="photoSize" min="50" max="500" value="300" />
+
+    <label>Signature Size</label>
+    <input type="range" id="signSize" min="20" max="300" value="150" />
+
+    <label>Signature Position (Vertical Offset)</label>
+    <input type="range" id="signOffset" min="-100" max="100" value="20" />
+
+    <canvas id="canvas"></canvas> 
+
+    <div class="button-group">
+        <button id="resetBtn">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            Reset
+        </button>
+
+        <a href="#" id="downloadBtn">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            Download Image
+        </a>
+    </div>
+</div>
+
+<script>
+    const photoInput = document.getElementById('photoInput');
+    const signInput = document.getElementById('signInput');
+    const photoSize = document.getElementById('photoSize');
+    const signSize = document.getElementById('signSize');
+    const signOffset = document.getElementById('signOffset');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const photoDim = document.getElementById('photoDim');
+    const signDim = document.getElementById('signDim');
+
+    let photo = new Image();
+    let signature = new Image();
+
+    function drawCanvas() {
+        if (!photo.src || !signature.src) return;
+
+        const photoWidth = parseInt(photoSize.value);
+        const signWidth = parseInt(signSize.value);
+        const offsetY = parseInt(signOffset.value);
+
+        const photoHeight = photo.height * (photoWidth / photo.width);
+        const signHeight = signature.height * (signWidth / signature.width);
+
+        canvas.width = Math.max(photoWidth, signWidth + 40);
+        canvas.height = photoHeight + offsetY + signHeight + 20;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.drawImage(photo, (canvas.width - photoWidth) / 2, 10, photoWidth, photoHeight);
+        ctx.drawImage(signature, (canvas.width - signWidth) / 2, photoHeight + offsetY, signWidth, signHeight);
+
+        photoDim.textContent = `Photo: ${photoWidth}x${Math.round(photoHeight)}`;
+        signDim.textContent = `Signature: ${signWidth}x${Math.round(signHeight)}`;
+    }
+
+    photoInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            photo.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    signInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            signature.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    photo.onload = drawCanvas;
+    signature.onload = drawCanvas;
+
+    photoSize.addEventListener('input', drawCanvas);
+    signSize.addEventListener('input', drawCanvas);
+    signOffset.addEventListener('input', drawCanvas);
+
+    downloadBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (!photo.src) {
+            alert("Please select a photo image.");
+            return;
+        }
+        if (!signature.src) {
+            alert("Please select a signature image.");
+            return;
+        }
+        const link = document.createElement('a');
+        link.download = 'photo-signature.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+
+    resetBtn.addEventListener('click', function() {
+        photoInput.value = '';
+        signInput.value = '';
+        photo.src = '';
+        signature.src = '';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        photoDim.textContent = '';
+        signDim.textContent = '';
+    });
+</script>
+
+</body>
+</html>
